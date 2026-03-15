@@ -1,0 +1,17 @@
+langgraph
+langchain
+langchain-community
+langchain-text-splitters
+langchain-ollama
+langchain-postgres
+yfinance
+ddgs
+newspaper4k
+lxml_html_clean
+sentence-transformers
+sqlalchemy
+psycopg[binary]
+pypdf
+python-telegram-bot
+python-dotenv
+ddgs

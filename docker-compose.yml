@@ -1,0 +1,47 @@
+services:
+  # ── PostgreSQL + pgvector ──────────────────────────────────────────────
+  pgvector:
+    image: pgvector/pgvector:pg16
+    container_name: pgvector
+    environment:
+      - POSTGRES_DB=ai
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    ports:
+      - "5532:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ── Financial AI Bot ───────────────────────────────────────────────────
+  bot:
+    build: .
+    container_name: financial-bot
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+psycopg://user:password@pgvector:5432/ai
+      # host.docker.internal lets the container reach Ollama on the host
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      pgvector:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
